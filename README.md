@@ -6,6 +6,7 @@ Trang web tương tác dành cho người chưa biết code, hướng dẫn từ
 
 - Cài phần mềm từ file có sẵn (.exe, .msi, .dmg, .pkg)
 - Chạy repo dạng code Python hoặc Node.js
+- Dùng repo dành cho công cụ AI: skill, MCP server, prompt và ứng dụng AI
 - Terminal mô phỏng để luyện gõ lệnh
 - Kiểm tra độ an toàn của repo và file tải về
 - Tra các lỗi hay gặp và từ điển thuật ngữ
