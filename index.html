@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cài một repo GitHub về máy</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/be-vietnam-pro@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/be-vietnam-pro@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/be-vietnam-pro@5/800.css">
+<style>
+:root{
+  --page:#E8EEF3; --sheet:#FFFFFF; --ink:#17324D; --soft:#50677D; --line:#BFCCD8;
+  --act:#FFCB2E; --act-ink:#17324D; --link:#1757A6; --bad:#A3271C; --bad-bg:#FBE9E6;
+  --good:#1B6B45; --good-bg:#E2F2EA; --note-bg:#EEF3F8; --term:#102A43; --term-ink:#E3EDF6; --term-soft:#9DB4C9;
+  --sans:"Be Vietnam Pro","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --mono:Consolas,Menlo,"SF Mono","Roboto Mono","DejaVu Sans Mono",monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --page:#10202F; --sheet:#182C3F; --ink:#E6EEF5; --soft:#A9BCCD; --line:#3A5268;
+    --link:#8DBDF5; --bad:#FFA79C; --bad-bg:#43241F; --good:#86D9AE; --good-bg:#1B3B2E; --note-bg:#203750; --term:#0A1826;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:400 17px/1.65 var(--sans)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--link)}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+h1,h2,h3{line-height:1.25;margin:0;text-wrap:balance}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+/* Mở đầu */
+.top{padding:36px 0 28px}
+.top h1{font-size:clamp(2rem,6.4vw,3.5rem);font-weight:800;letter-spacing:-.02em;max-width:16ch}
+.top p{max-width:60ch;margin:14px 0 0;color:var(--soft)}
+.key{background:var(--act);color:var(--act-ink);padding:1px 7px;font-weight:600}
+
+/* Bộ chọn */
+.setup{background:var(--sheet);border:2px solid var(--ink);padding:22px 20px 20px}
+.ask{border:0;margin:0 0 20px;padding:0;min-width:0}
+.ask legend,.lbl{font-weight:600;padding:0;margin-bottom:8px;display:block}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{background:transparent;border:1.5px solid var(--line);padding:9px 15px;min-height:46px;text-align:left}
+.opt small{display:block;color:var(--soft);font-size:.82rem;line-height:1.35}
+.opt[aria-pressed=true]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.opt[aria-pressed=true] small{color:inherit;opacity:.82}
+.field{width:100%;background:var(--page);border:1.5px solid var(--line);padding:10px 12px;min-height:46px;font-size:16px}
+.hint{font-size:.9rem;color:var(--soft);margin:6px 0 0}
+.hint.ok{color:var(--good)} .hint.no{color:var(--bad)}
+
+/* Điều hướng */
+.tabs{display:flex;gap:22px;margin:30px 0 0;border-bottom:2px solid var(--ink)}
+.tab{background:none;border:0;padding:10px 0;font-weight:600;color:var(--soft);border-bottom:5px solid transparent;margin-bottom:-2px}
+.tab[aria-current=page]{color:var(--ink);border-bottom-color:var(--act)}
+
+/* Hướng dẫn */
+.guide{display:grid;gap:22px;padding:24px 0 110px}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail ol button{width:100%;display:grid;grid-template-columns:30px 1fr;gap:8px;text-align:left;background:none;border:0;padding:8px 6px;line-height:1.4}
+.rail .n{width:26px;height:26px;border:1.5px solid var(--line);display:grid;place-items:center;font-size:.84rem;font-weight:600}
+.rail .done .n{background:var(--good);border-color:var(--good);color:var(--sheet)}
+.rail .now{font-weight:600;background:var(--sheet)}
+.rail .now .n{background:var(--ink);border-color:var(--ink);color:var(--sheet)}
+.rail summary{cursor:pointer;font-weight:600;padding:6px 0}
+.bar{height:8px;background:var(--line);margin:4px 0 8px}
+.bar i{display:block;height:100%;background:var(--good);width:0;transition:width .3s}
+.rail .tools{display:flex;gap:18px;margin-top:12px;flex-wrap:wrap}
+.text-btn{background:none;border:0;padding:6px 0;color:var(--link);text-decoration:underline;text-underline-offset:3px}
+
+.step{background:var(--sheet);padding:26px 20px 28px;margin-bottom:22px;min-width:0}
+.step h2{font-size:clamp(1.45rem,4.4vw,2rem);font-weight:800;letter-spacing:-.01em}
+.step h2:focus{outline:none}
+.count{color:var(--soft);margin:0 0 4px}
+.goal{max-width:66ch;margin:10px 0 0}
+.step h3{font-size:1.1rem;margin:30px 0 8px}
+.step p,.step li{max-width:70ch}
+.step ul,.step ol.do{padding-left:1.35em;margin:8px 0}
+.step li{margin:7px 0}
+code{font-family:var(--mono);font-size:.91em;background:var(--note-bg);padding:1px 5px;overflow-wrap:anywhere}
+.btn-name{border:1.5px solid var(--ink);padding:0 6px;font-weight:600;font-size:.94em;white-space:nowrap}
+.box{padding:13px 16px;margin:18px 0;background:var(--note-bg);max-width:74ch}
+.box p{margin:0} .box p+p{margin-top:8px}
+.box.good{background:var(--good-bg)} .box.bad{background:var(--bad-bg)}
+.box b:first-child{display:block}
+.box.good b:first-child{color:var(--good)} .box.bad b:first-child{color:var(--bad)}
+details.q{border-top:1px solid var(--line);max-width:74ch}
+details.q:last-of-type{border-bottom:1px solid var(--line)}
+details.q summary{cursor:pointer;padding:12px 0;font-weight:600}
+details.q>div{padding:0 0 14px}
+details.q p{margin:0 0 8px}
+
+/* Hình mẫu */
+.mock{border:1.5px solid var(--ink);margin:18px 0 0;max-width:720px;background:var(--sheet)}
+.mock .addr{padding:8px 12px;border-bottom:1.5px solid var(--ink);font-family:var(--mono);font-size:.82rem;overflow-wrap:anywhere;background:var(--note-bg)}
+.mock .in{padding:16px}
+.mock .cap{border-top:1.5px solid var(--ink);padding:11px 14px;font-size:.94rem;min-height:3.4em;background:var(--note-bg)}
+.mock .cap.ok{background:var(--good-bg)} .mock .cap.no{background:var(--bad-bg)}
+.spot{background:transparent;border:1px solid var(--line);padding:8px 11px;text-align:left;min-height:42px}
+.spot:hover{border-color:var(--ink)}
+.spot.hot{background:var(--act);color:var(--act-ink);border-color:var(--act);font-weight:600}
+.spot.row{display:flex;justify-content:space-between;gap:10px;width:100%;border-width:0 0 1px}
+.spot.row span:last-child{color:var(--soft);font-size:.85rem;white-space:nowrap}
+.spot.right{background:var(--good-bg);border-color:var(--good)}
+.spot.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.file{font-family:var(--mono);font-size:.88rem;overflow-wrap:anywhere}
+.repo{display:grid;gap:14px}
+.repo .menu,.repo .acts{display:flex;flex-wrap:wrap;gap:6px}
+.repo .acts{justify-content:flex-end}
+.win{max-width:440px;margin:0 auto;border:1px solid var(--line);padding:18px;background:var(--page)}
+.win h4{margin:0 0 8px;font-size:1.08rem;line-height:1.35}
+.win p{margin:0 0 12px;font-size:.95rem}
+.win .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+[hidden]{display:none!important}
+
+/* Lệnh và terminal */
+.cmds{list-style:none;padding:0!important;margin:14px 0 0!important;max-width:760px}
+.cmds li{max-width:none;margin:0;padding:12px 0;border-top:1px solid var(--line)}
+.cmds .c{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.cmds code{font-size:.98rem;padding:7px 10px;flex:1;min-width:0}
+.cmds p{margin:7px 0 0;font-size:.95rem;color:var(--soft)}
+.copy{border:1.5px solid var(--ink);background:none;padding:5px 11px;min-height:40px;flex:none;font-size:.92rem}
+.term{background:var(--term);color:var(--term-ink);max-width:760px;margin:16px 0 0}
+.term .bar2{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 14px;font-size:.88rem;color:var(--term-soft);border-bottom:1px solid #31506B}
+.term .bar2 button{background:none;border:0;color:inherit;text-decoration:underline;padding:4px}
+.term .log{font:400 .88rem/1.6 var(--mono);padding:12px 14px 4px;max-height:330px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.term .log .p{color:#8CC8FF} .term .log .t{color:#FFD968;font-family:var(--sans)} .term .log .e{color:#FFB0A6}
+.term form{display:flex;gap:8px;padding:6px 14px 14px;flex-wrap:wrap}
+.term input{flex:1 1 200px;min-width:0;background:#0A1D30;border:1px solid #5B7C99;color:var(--term-ink);font:400 16px var(--mono);padding:9px 10px;min-height:44px}
+.term form button{background:var(--act);color:var(--act-ink);border:0;font-weight:600;padding:9px 14px;min-height:44px}
+.term form button.alt{background:none;color:var(--term-ink);border:1px solid #5B7C99}
+.term :focus-visible{outline-color:var(--act)}
+
+/* Danh sách kiểm */
+.check{display:grid;grid-template-columns:24px 1fr;gap:10px;padding:9px 0;max-width:72ch;cursor:pointer}
+.check input{width:21px;height:21px;margin:4px 0 0;accent-color:var(--good)}
+.check.risk input{accent-color:var(--bad)}
+.pair{display:grid;gap:12px;max-width:760px}
+
+.nextbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:30px}
+.go{background:var(--ink);color:var(--sheet);border:2px solid var(--ink);font-weight:600;padding:11px 20px;min-height:50px}
+.back{background:none;border:2px solid var(--line);padding:11px 18px;min-height:50px}
+
+.plain{padding:26px 0 90px}
+.plain h2{font-size:clamp(1.45rem,4.4vw,2rem);font-weight:800}
+.plain>p{max-width:66ch}
+.err{background:var(--sheet);padding:18px 18px 16px;margin:14px 0 0}
+.err h3{font-size:1.06rem;margin:0 0 4px}
+.err .file{color:var(--soft);display:block;margin-bottom:8px}
+.err ul{padding-left:1.3em;margin:6px 0 0} .err li,.err p{max-width:74ch;margin:5px 0}
+dl.words{margin:16px 0 0;background:var(--sheet);padding:6px 20px}
+dl.words div{padding:13px 0;border-bottom:1px solid var(--line)}
+dl.words div:last-child{border:0}
+dt{font-weight:600} dd{margin:2px 0 0;max-width:72ch}
+.foot{border-top:1px solid var(--line);padding:20px 0 40px;font-size:.9rem;color:var(--soft)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+@media (min-width:900px){
+  .top{padding:60px 0 34px}
+  .setup{padding:28px 30px 26px}
+  .setup .two{display:grid;grid-template-columns:auto 1fr;gap:0 48px}
+  .guide{grid-template-columns:270px minmax(0,1fr);gap:36px;align-items:start}
+  .rail{position:sticky;top:18px;max-height:calc(100vh - 36px);overflow:auto}
+  .rail summary{display:none}
+  .step{padding:38px 42px 40px}
+  .pair{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{
+  .setup,.tabs,.rail,.nextbar,.term,.copy{display:none!important}
+  body{background:#fff;color:#000} .guide{display:block} .step{break-inside:auto;padding:0 0 20px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Cài một repo GitHub về máy</h1>
+    <p>Dành cho người chưa biết code. Chọn máy và loại repo của bạn, rồi làm theo từng bước. Trong hình mẫu, <span class="key">chỗ màu vàng</span> là chỗ cần bấm.</p>
+  </header>
+
+  <section class="setup" aria-label="Chọn máy và loại repo">
+    <div class="two">
+      <fieldset class="ask"><legend>Máy tính của bạn</legend><div class="opts" id="osOpts"></div></fieldset>
+      <fieldset class="ask"><legend>Repo thuộc loại nào?</legend><div class="opts" id="pathOpts"></div></fieldset>
+    </div>
+    <label class="lbl" for="repo">Link repo (không bắt buộc)</label>
+    <input class="field" id="repo" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://github.com/chu-repo/ten-repo">
+    <p class="hint" id="repoHint"></p>
+  </section>
+
+  <nav class="tabs" aria-label="Các phần">
+    <button class="tab" data-view="guide">Hướng dẫn</button>
+    <button class="tab" data-view="errors">Tra lỗi</button>
+    <button class="tab" data-view="words">Từ điển</button>
+  </nav>
+
+  <main id="main"></main>
+
+  <footer class="foot">Kiểm tra lần cuối tháng 12/2026. Nếu README của repo ghi khác trang này, hãy theo README. Terminal và các cửa sổ trong trang chỉ là mô phỏng để luyện tập, không tác động đến máy bạn.</footer>
+</div>
+<div class="sr" aria-live="polite" id="live"></div>
+
+<script>
+(function(){
+"use strict";
+var KEY="cai-repo-v1";
+var S={os:/Mac/i.test(navigator.platform||"")?"mac":"win",path:"exe",get:"zip",owner:"",name:"",raw:"",step:0,done:{},trust:{},view:"guide",all:false};
+try{var old=JSON.parse(localStorage.getItem(KEY)||"null");if(old&&typeof old==="object")Object.keys(S).forEach(function(k){if(k in old&&typeof old[k]===typeof S[k])S[k]=old[k];});}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+var $=function(s,r){return(r||document).querySelector(s)}, $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function say(t){$("#live").textContent=t}
+var win=function(){return S.os==="win"}, py=function(){return S.path==="py"};
+var B=function(t){return'<span class="btn-name">'+t+"</span>"};
+function owner(){return S.owner||"chu-repo"} function repo(){return S.name||"ten-repo"}
+function url(x){return"https://github.com/"+owner()+"/"+repo()+(x||"")}
+function folder(){return S.get==="git"?repo():repo()+"-main"}
+function ext(u,t){return'<a href="'+u+'" target="_blank" rel="noopener">'+t+"</a>"}
+
+/* ---------- khối dùng chung ---------- */
+function box(kind,title,body){return'<div class="box '+kind+'"><b>'+title+"</b>"+body+"</div>"}
+function qs(list){return list.map(function(q){return'<details class="q"><summary>'+q[0]+"</summary><div>"+q[1]+"</div></details>"}).join("")}
+function spot(label,tip,o){o=o||{};return'<button type="button" class="spot '+(o.cls||"")+(o.hot?" hot":"")+'" data-tip="'+esc(tip)+'"'+(o.res?' data-res="'+o.res+'"':"")+(o.show?' data-show="'+o.show+'"':"")+">"+label+"</button>"}
+function mock(addr,inner,cap){return'<div class="mock">'+(addr?'<div class="addr">'+esc(addr)+"</div>":"")+'<div class="in">'+inner+'</div><div class="cap" aria-live="polite">'+cap+"</div></div>"}
+
+function repoMock(target){
+  var rel=target==="releases";
+  return mock(url().replace("https://",""),
+   '<div class="repo"><div class="menu">'+
+   spot("Code","Tab chính, chứa file của dự án và README.")+
+   spot("Issues","Nơi mọi người báo lỗi. Khi gặp lỗi, hãy tìm ở đây trước.")+
+   spot("Pull requests","Các đề nghị sửa code. Bạn không cần dùng mục này để cài đặt.")+
+   "</div><div class=\"acts\">"+
+   spot("Code ▾",rel?"Nút này tải mã nguồn, không phải file cài đặt. Với phần mềm cài sẵn, hãy bấm Releases.":"Đúng rồi. Menu mở ra, bạn bấm Download ZIP ở dưới cùng.",{hot:!rel,res:rel?"no":"ok",show:rel?"":"zipmenu"})+
+   "</div>"+(rel?"":'<div class="acts" data-id="zipmenu" hidden>'+spot("HTTPS: "+esc(url(".git")),"Link này dùng cho lệnh git clone.",{cls:"file"})+spot("Download ZIP","File "+repo()+"-main.zip sẽ được tải về thư mục Downloads.",{hot:true,res:"ok"})+"</div>")+
+   "<div>"+["src/|Thư mục chứa code.","README.md|Trang hướng dẫn. Nội dung của nó hiện ngay bên dưới danh sách file.",(py()?"requirements.txt|Danh sách thư viện Python cần cài.":"package.json|Danh sách thư viện và lệnh chạy của dự án Node.js.")].map(function(x){x=x.split("|");return spot('<span class="file">'+x[0]+"</span><span></span>",x[1],{cls:"row"})}).join("")+
+   "</div><div>"+spot("Releases: v2.1.0 (Latest)",rel?"Đúng rồi. Trang Releases mở ra, có danh sách các bản phát hành và file cài đặt.":"Nơi có file cài sẵn. Nếu repo có mục này kèm file .exe hoặc .dmg thì bạn không cần chạy code.",{hot:rel,res:rel?"ok":""})+"</div></div>",
+   "Bấm thử vào từng phần để xem nó dùng để làm gì.");
+}
+
+function assetMock(){
+  var w=win();
+  var f=[
+   ["ten-app-2.1.0-x64-setup.exe","86 MB",w?"ok|Đúng cho phần lớn máy Windows. x64 là chip Intel hoặc AMD 64-bit, setup là bộ cài.":"no|File .exe chỉ chạy trên Windows. Máy Mac cần .dmg hoặc .pkg."],
+   ["ten-app-2.1.0-arm64-setup.exe","82 MB",w?"no|Chỉ dành cho máy Windows chạy chip ARM, ví dụ Snapdragon. Kiểm tra loại chip ở phần dưới trước khi chọn.":"no|Dành cho Windows chạy chip ARM, không phải Mac."],
+   ["ten-app-2.1.0-portable-x64.zip","91 MB",w?"ok|Cũng dùng được. Bản portable không cần cài: giải nén rồi mở file .exe bên trong.":"no|Bản portable này dành cho Windows."],
+   ["ten-app-2.1.0-arm64.dmg","95 MB",w?"no|File .dmg dành cho Mac.":"ok|Đúng cho Mac chip Apple (M1 trở lên)."],
+   ["ten-app-2.1.0-x64.dmg","98 MB",w?"no|File .dmg dành cho Mac.":"ok|Đúng cho Mac chip Intel. Nếu Mac của bạn dùng chip Apple, hãy chọn bản arm64."],
+   ["ten-app-2.1.0.AppImage","102 MB","no|Dành cho máy Linux."],
+   ["checksums.txt","1 KB","no|Chứa mã SHA-256 để kiểm tra file, không phải file cài đặt."],
+   ["Source code (zip)","","no|Đây là mã nguồn. Người mới rất hay tải nhầm file này rồi không tìm thấy file để mở."]];
+  return mock(url("/releases/latest").replace("https://",""),"<p style=\"margin:0 0 8px\"><strong>v2.1.0</strong>, mục Assets</p>"+f.map(function(x){var r=x[2].split("|");return spot('<span class="file">'+x[0]+"</span><span>"+x[1]+"</span>",r[1],{cls:"row quiz",res:r[0]})}).join(""),"Luyện tập: máy của bạn cần tải file nào? Bấm vào file bạn chọn.");
+}
+
+function readmeMock(){
+  var p=py();
+  var rows=[
+   ["# Ten Repo","Tên dự án, thường kèm một hai câu nói nó làm được gì."],
+   ["## Requirements","Những gì phải có sẵn trên máy. Ở đây là "+(p?"Python 3.10 trở lên":"Node.js 20 trở lên")+". Có repo ghi là Prerequisites. Đọc mục này đầu tiên."],
+   [p?"- Python 3.10+":"- Node.js 20+","Dấu + nghĩa là phiên bản này hoặc mới hơn."],
+   ["## Installation","Các lệnh cài đặt. Chạy lần lượt từ trên xuống. Có repo ghi là Setup hoặc Getting Started."],
+   [p?"pip install -r requirements.txt":"npm install","Lệnh cài thư viện. Nếu dòng lệnh bắt đầu bằng dấu $ thì đừng chép dấu đó."],
+   ["## Configuration","Chỗ cần điền thêm, thường là API key trong file .env."],
+   ["## Usage","Lệnh để chạy chương trình. Có repo ghi là Run hoặc Quick Start."],
+   [p?"python main.py":"npm start","Lệnh chạy chính. Hãy ghi lại, bạn sẽ dùng ở bước Chạy chương trình."]];
+  return mock("README.md",rows.map(function(r){return spot('<span class="file">'+esc(r[0])+"</span><span></span>",r[1],{cls:"row"})}).join(""),"Bấm từng dòng để xem ý nghĩa.");
+}
+
+function smartMock(){
+  return mock("",'<div class="win"><h4>Windows protected your PC</h4><p>Microsoft Defender SmartScreen prevented an unrecognized app from starting.</p>'+
+   '<p>'+spot("More info","Mục này hiện tên file và nhà phát hành (Publisher). Unknown publisher nghĩa là file không có chữ ký số.",{hot:true,show:"run"})+'</p><p data-id="run" hidden><span class="file">App: ten-app-2.1.0-x64-setup.exe<br>Publisher: Unknown publisher</span></p><div class="acts"><span data-id="run" hidden>'+
+   spot("Run anyway","Chỉ bấm khi bạn đã tải từ đúng repo và đã kiểm tra file ở bước trước.",{res:"ok"})+"</span>"+
+   spot("Don't run","Chọn nút này nếu còn nghi ngờ. File sẽ không chạy.",{res:"ok"})+"</div></div>","Bảng này hay hiện với phần mềm nhỏ, ít người tải. Bấm thử để xem các lựa chọn.");
+}
+function gateMock(){
+  return mock("",'<div class="win"><h4>“Ten App” Not Opened</h4><p>Apple could not verify “Ten App” is free of malware.</p><div class="acts">'+
+   spot("Move to Trash","Xóa ứng dụng. Chọn nút này nếu bạn không chắc về nguồn gốc của nó.",{res:"ok"})+
+   spot("Done","Đóng bảng này lại. Sau đó mở System Settings để cho phép.",{hot:true,show:"ps"})+
+   '</div></div><div class="win" data-id="ps" hidden style="margin-top:14px"><h4>Privacy &amp; Security</h4><p>“Ten App” was blocked to protect your Mac.</p><div class="acts">'+
+   spot("Open Anyway","Mac hỏi lại lần nữa và yêu cầu mật khẩu máy. Lần sau bạn mở ứng dụng bình thường.",{hot:true,res:"ok"})+"</div></div>","Bấm thử theo thứ tự các chỗ màu vàng.");
+}
+
+/* ---------- terminal mô phỏng ---------- */
+var T={};
+function term(id,cmds,cwd,venv){
+  T[id]={cmds:cmds,cwd0:cwd,venv0:!!venv,cwd:cwd,venv:!!venv,ran:{}};
+  return'<ol class="cmds">'+cmds.map(function(c){return'<li><div class="c"><code>'+esc(c.c)+'</code><button type="button" class="copy" data-copy="'+esc(c.c)+'">Sao chép</button></div><p>'+c.m+"</p></li>"}).join("")+
+  '</ol><div class="term" data-term="'+id+'"><div class="bar2"><span>Terminal luyện tập</span><button type="button" data-reset>Làm lại</button></div><div class="log" tabindex="0" role="log" aria-label="Kết quả lệnh"></div><form><label class="sr" for="in-'+id+'">Gõ lệnh</label><input id="in-'+id+'" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Gõ lệnh ở đây"><button>Chạy</button><button type="button" class="alt" data-auto>Gõ giúp tôi</button></form></div>';
+}
+function prompt_(t){var v=t.venv?"(.venv) ":"";return win()?v+"PS C:\\Users\\ban"+(t.cwd?"\\"+t.cwd.replace(/\//g,"\\"):"")+">":v+"ban@Mac "+(t.cwd?t.cwd.split("/").pop():"~")+" %"}
+function put(log,cls,text){var d=document.createElement("div");if(cls)d.className=cls;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight}
+function norm(s){return s.trim().replace(/^\$\s*/,"").replace(/\s+/g," ").replace(/^python3 /,"python ").replace(/^\.\\/,"").toLowerCase()}
+function run(id,text){
+  var t=T[id],r=$('[data-term="'+id+'"]'),log=$(".log",r),raw=text.trim();if(!raw)return;
+  put(log,"p",prompt_(t)+" "+raw);
+  var n=norm(raw),hit=-1;
+  t.cmds.forEach(function(c,i){if(hit<0&&!t.ran[i]&&norm(c.c)===n)hit=i});
+  if(hit<0)t.cmds.forEach(function(c,i){if(hit<0&&norm(c.c)===n)hit=i});
+  if(hit<0){
+    if(n==="cls"||n==="clear"){log.textContent="";return}
+    var near=null;t.cmds.forEach(function(c){if(!near&&norm(c.c).split(" ")[0]===n.split(" ")[0])near=c.c});
+    put(log,"e",near?"Lệnh chưa đúng.":win()?"The term '"+raw.split(" ")[0]+"' is not recognized as a name of a cmdlet, function, script file, or executable program.":"zsh: command not found: "+raw.split(" ")[0]);
+    put(log,"t",near?"Có phải bạn định gõ: "+near:"Máy không hiểu lệnh này. Trên máy thật, lỗi này nghĩa là gõ sai hoặc chưa cài phần mềm.");
+    return;
+  }
+  var c=t.cmds[hit];t.ran[hit]=1;
+  if(c.o)put(log,"",c.o);
+  if(c.cd!=null)t.cwd=c.cd; if(c.venv)t.venv=true;
+  var left=t.cmds.filter(function(_,i){return!t.ran[i]}).length;
+  put(log,"t",(c.t||"Lệnh chạy xong.")+(left?"":" Bạn đã làm hết các lệnh của bước này."));
+}
+function auto(id){
+  var t=T[id],r=$('[data-term="'+id+'"]'),inp=$("input",r),i=0;
+  while(i<t.cmds.length&&t.ran[i])i++;
+  if(i>=t.cmds.length){put($(".log",r),"t","Đã chạy hết. Bấm Làm lại để luyện thêm.");return}
+  var s=t.cmds[i].c;
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches){run(id,s);return}
+  if(t.busy)return;t.busy=true;var k=0;inp.value="";
+  (function tick(){if(!document.body.contains(r)){t.busy=false;return}
+    if(k<s.length){inp.value=s.slice(0,++k);setTimeout(tick,22)}else setTimeout(function(){inp.value="";t.busy=false;run(id,s)},220)})();
+}
+
+/* ---------- kiểm tra độ tin cậy ---------- */
+var GOOD=[["g1","Tôi vào repo từ trang web chính thức, hoặc đã kiểm tra đúng tên chủ repo"],["g2","Repo có README rõ ràng, nói nó làm gì và cài thế nào"],["g3","Có cập nhật trong khoảng một năm trở lại đây"],["g4","Mục Issues có người dùng thật trao đổi và được trả lời"],["g5","Nhiều người khác có nhắc đến repo này: bài viết, video, diễn đàn"]];
+var RISK=[["r1","Yêu cầu tắt phần mềm diệt virus hoặc tường lửa"],["r2","File tải về là file nén có mật khẩu"],["r3","Là bản crack, hack game, tool nhận tiền hoặc tăng follow"],["r4","README dẫn sang trang tải khác lạ, link rút gọn, hoặc bảo dán một lệnh dài khó hiểu"]];
+function verdict(){
+  var g=GOOD.filter(function(x){return S.trust[x[0]]}).length,r=RISK.filter(function(x){return S.trust[x[0]]}).length;
+  if(r)return box("bad","Dừng lại, đừng cài repo này","<p>Bạn đã đánh dấu "+r+" dấu hiệu nguy hiểm. Đây là các chiêu quen thuộc để phát tán mã độc và lấy mật khẩu. Hãy tìm phần mềm khác.</p>");
+  if(g>=4)return box("good","Có thể làm tiếp","<p>Repo có "+g+" trên 5 dấu hiệu tốt. Vẫn nên kiểm tra file sau khi tải.</p>");
+  return box("","Chưa đủ thông tin","<p>Mới có "+g+" trên 5 dấu hiệu tốt. Nên có ít nhất 4 trước khi cài lên máy chính.</p>");
+}
+function trustStep(){return{id:"trust",t:"Kiểm tra repo có đáng tin không",goal:"Ai cũng đăng được code lên GitHub, kể cả kẻ xấu. Dành hai phút ở bước này trước khi tải bất cứ thứ gì.",
+ html:"<h3>Dấu hiệu tốt</h3>"+GOOD.map(function(x){return'<label class="check"><input type="checkbox" data-trust="'+x[0]+'"'+(S.trust[x[0]]?" checked":"")+"><span>"+x[1]+"</span></label>"}).join("")+
+ "<h3>Dấu hiệu nguy hiểm</h3>"+RISK.map(function(x){return'<label class="check risk"><input type="checkbox" data-trust="'+x[0]+'"'+(S.trust[x[0]]?" checked":"")+"><span>"+x[1]+"</span></label>"}).join("")+'<div data-verdict aria-live="polite">'+verdict()+"</div>",
+ q:[["Repo có rất nhiều sao thì an toàn chưa?","<p>Chưa chắc. Sao có thể mua được. Hãy xem thêm lịch sử cập nhật, Issues và chủ repo.</p>"],["Làm sao biết repo là chính chủ?","<p>Mở trang web chính thức của phần mềm và tìm link GitHub ở đó. Sau đó so từng chữ trong phần tên chủ repo, vì repo giả hay thêm hoặc đổi một ký tự.</p>"]]}}
+
+function openStep(kind){return{id:"open",t:"Mở đúng trang repo",goal:"Mọi việc bắt đầu từ trang chính của repo trên trình duyệt máy tính.",
+ html:"<ol class=\"do\"><li>Mở link repo trên máy tính mà bạn muốn cài, không phải trên điện thoại.</li><li>Nhìn địa chỉ. Link repo luôn có dạng <code>github.com/chủ-repo/tên-repo</code>.</li><li>Đọc vài dòng đầu README để chắc đây là thứ bạn cần.</li></ol>"+(S.name?"<p>Repo của bạn: "+ext(url(),esc(owner()+"/"+repo()))+"</p>":"<p>Dán link repo vào ô ở đầu trang, các lệnh bên dưới sẽ tự điền đúng tên repo của bạn.</p>"),
+ q:[["Link của tôi dài hơn, có thêm /tree hoặc /blob","<p>Bạn đang ở một thư mục hoặc một file bên trong repo. Bấm vào tên repo ở đầu trang để về trang chính.</p>"],["Trang tiếng Anh, tôi đọc không hiểu","<p>Bấm chuột phải lên trang rồi chọn dịch sang tiếng Việt. Khi chép lệnh, hãy tắt bản dịch, vì trình duyệt có thể dịch luôn cả lệnh và làm sai.</p>"]]}}
+
+/* ---------- lộ trình file cài sẵn ---------- */
+function exeSteps(){
+ var w=win(), file=w?"ten-app-2.1.0-x64-setup.exe":"ten-app-2.1.0-arm64.dmg", sha="3f0a9c1be27d84d5a6b1c7e9f2034d58ab6c1e7f90d2b3a4c5e6f708192a3b4c";
+ return[openStep(),trustStep(),
+ {id:"rel",t:"Vào mục Releases",goal:"Releases là nơi tác giả đăng file cài đặt đã đóng gói sẵn.",
+  html:"<ol class=\"do\"><li>Trên trang repo, tìm mục "+B("Releases")+" ở cột bên phải.</li><li>Bấm vào bản có nhãn "+B("Latest")+", tức bản ổn định mới nhất.</li><li>Tránh bản có nhãn "+B("Pre-release")+", vì đó là bản thử nghiệm.</li></ol><p>Cách nhanh: thêm <code>/releases/latest</code> vào cuối link repo"+(S.name?", tức là "+ext(url("/releases/latest"),"mở trang Releases của "+esc(repo())):"")+".</p>"+repoMock("releases"),
+  q:[["Tôi không thấy mục Releases","<p>Cửa sổ trình duyệt hẹp sẽ đẩy cột phải xuống cuối trang, hãy kéo xuống. Nếu vẫn không có, tác giả chưa đăng file cài sẵn. Khi đó tìm link tải trong README, hoặc đổi sang loại code Python hay Node.js ở đầu trang.</p>"],["Có Releases nhưng chỉ có Source code","<p>Repo này không có file cài sẵn. Source code là mã nguồn, bạn cần đi theo hướng dẫn chạy code.</p>"]]},
+ {id:"asset",t:"Chọn đúng file để tải",goal:"Một bản phát hành thường có nhiều file cho nhiều loại máy. Chọn sai thì không mở được.",
+  html:"<h3>Xem máy bạn dùng chip gì</h3>"+(w?"<ol class=\"do\"><li>Mở "+B("Settings")+", vào "+B("System")+", rồi "+B("About")+".</li><li>Xem dòng <strong>System type</strong>. Ghi <code>x64-based processor</code> thì chọn file có chữ x64, amd64 hoặc win64. Ghi <code>ARM-based processor</code> thì chọn arm64.</li></ol>":"<ol class=\"do\"><li>Bấm biểu tượng quả táo ở góc trái, chọn "+B("About This Mac")+".</li><li>Dòng <strong>Chip</strong> ghi Apple M1, M2 trở lên thì chọn file có chữ arm64, aarch64 hoặc Apple Silicon. Ghi Intel thì chọn x64 hoặc x86_64. File có chữ universal chạy được cả hai.</li></ol>")+
+  "<h3>Chọn file</h3><p>Kéo xuống phần <strong>Assets</strong> của bản phát hành. Nếu danh sách đang thu gọn, bấm vào chữ Assets để mở.</p>"+assetMock()+
+  "<h3>Ý nghĩa các đuôi file</h3><ul>"+(w?"<li><code>.exe</code>: bộ cài, hoặc chính chương trình.</li><li><code>.msi</code>: bộ cài của Windows, dùng như .exe.</li><li><code>.zip</code> có chữ portable hoặc win: giải nén là dùng, không cần cài.</li>":"<li><code>.dmg</code>: mở ra rồi kéo ứng dụng vào Applications.</li><li><code>.pkg</code>: bộ cài từng bước.</li><li><code>.zip</code> có chữ mac hoặc darwin: giải nén ra ứng dụng.</li>")+"<li><code>.AppImage</code>, <code>.deb</code>, <code>.rpm</code>: dành cho Linux.</li><li><code>.sha256</code>, <code>.sig</code>, <code>.blockmap</code>: file phụ để kiểm tra, không cần mở.</li></ul>",
+  q:[["Trình duyệt chặn không cho tải",w?"<p>Edge và Chrome hay cảnh báo với file ít người tải. Nếu trình duyệt nói file <strong>không phổ biến</strong>, bạn có thể chọn giữ lại (Keep) rồi kiểm tra ở bước sau. Nếu nó nói file <strong>chứa virus hoặc nguy hiểm</strong>, hãy xóa.</p>":"<p>Nếu trình duyệt nói file nguy hiểm hoặc chứa mã độc, hãy xóa. Nếu chỉ nói file ít người tải, bạn có thể giữ lại rồi kiểm tra ở bước sau.</p>"]]},
+ {id:"scan",t:"Kiểm tra file trước khi mở",goal:"Xác nhận file bạn tải đúng là file tác giả đăng và không bị phần mềm diệt virus cảnh báo.",
+  html:"<h3>Quét virus</h3>"+(w?"<ol class=\"do\"><li>Mở thư mục <strong>Downloads</strong>.</li><li>Bấm chuột phải vào file, chọn "+B("Scan with Microsoft Defender")+". Trên Windows 11, có thể phải bấm "+B("Show more options")+" trước.</li><li>Kết quả cần là <strong>No current threats</strong>.</li></ol>":"<p>Mac tự kiểm tra khi bạn mở ứng dụng lần đầu. Muốn chắc hơn, dùng cách dưới đây.</p>")+
+  "<p>Có thể tải file lên "+ext("https://www.virustotal.com","virustotal.com")+" để hàng chục phần mềm diệt virus cùng quét. Chỉ dùng cho file phần mềm công khai, đừng tải lên giấy tờ cá nhân, vì file gửi lên được chia sẻ với các bên khác.</p>"+
+  "<h3>So mã SHA-256</h3><p>Mã này giống như dấu vân tay của file. Trang Releases thường hiện mã <code>sha256:...</code> cạnh tên file. Lấy mã của file trên máy bạn bằng lệnh sau, rồi so hai mã.</p>"+
+  term("scan",[{c:w?"cd ~/Downloads":"cd ~/Downloads",m:"Đi vào thư mục Downloads.",cd:"Downloads"},{c:w?"Get-FileHash .\\"+file:"shasum -a 256 "+file,m:"Tính mã SHA-256. Thay tên file bằng tên file bạn đã tải.",o:w?"Algorithm  Hash\n---------  ----\nSHA256     "+sha.toUpperCase():sha+"  "+file,t:"Chép dãy ký tự dài này vào ô bên dưới để so."}],"")+
+  '<div class="pair" style="margin-top:18px"><div><label class="lbl" for="h1">Mã trên trang Releases</label><input class="field file" id="h1" data-hash autocomplete="off" spellcheck="false"></div><div><label class="lbl" for="h2">Mã tính trên máy bạn</label><input class="field file" id="h2" data-hash autocomplete="off" spellcheck="false"></div></div><p class="hint" data-hashout aria-live="polite">Dán hai mã vào để so. Chữ hoa hay chữ thường đều được.</p>',
+  q:[["Trang Releases không có mã SHA-256","<p>Các bản đăng từ lâu có thể không có. Khi đó, bạn dựa vào kết quả quét virus và việc tải từ đúng repo.</p>"],["Hai mã giống nhau thì chắc chắn an toàn?","<p>Không. Mã giống nhau chỉ cho biết file không bị hỏng hay bị đổi trên đường tải. File vẫn có thể xấu nếu chính tác giả là người xấu.</p>"]]},
+ {id:"inst",t:"Cài đặt",goal:w?"Chạy bộ cài và xử lý các cảnh báo của Windows.":"Đưa ứng dụng vào máy và cho phép Mac mở nó.",
+  html:w?"<h3>Nếu là file .exe hoặc .msi</h3><ol class=\"do\"><li>Bấm đúp vào file vừa tải.</li><li>Nếu hiện bảng xanh của SmartScreen, xem hình mẫu bên dưới.</li><li>Windows hỏi có cho ứng dụng thay đổi máy không. Xem tên ở dòng <strong>Verified publisher</strong>, đúng thì bấm "+B("Yes")+".</li><li>Đọc từng màn hình rồi bấm "+B("Next")+". Bỏ tick mọi mục mời cài thêm phần mềm khác.</li><li>Giữ nguyên thư mục cài mặc định, bấm "+B("Install")+", rồi "+B("Finish")+".</li></ol>"+smartMock()+
+   "<h3>Nếu là file .zip portable</h3><ol class=\"do\"><li>Bấm chuột phải vào file, chọn "+B("Extract All")+".</li><li>Chuyển thư mục vừa giải nén đến chỗ cố định, ví dụ <code>C:\\Apps</code>.</li><li>Mở thư mục, bấm đúp file <code>.exe</code> bên trong.</li></ol>"+box("bad","Đừng mở .exe khi còn nằm trong file .zip","<p>Chương trình sẽ thiếu file đi kèm và báo lỗi. Luôn giải nén trước.</p>")
+  :"<h3>Nếu là file .dmg</h3><ol class=\"do\"><li>Bấm đúp vào file .dmg.</li><li>Kéo biểu tượng ứng dụng vào thư mục "+B("Applications")+".</li><li>Đóng cửa sổ, bấm nút đẩy ổ đĩa ảo ở thanh bên của Finder.</li><li>Mở ứng dụng từ Applications.</li></ol><h3>Nếu là file .pkg</h3><p>Bấm đúp, làm theo từng màn hình, nhập mật khẩu máy khi được hỏi.</p><h3>Khi Mac không cho mở</h3><ol class=\"do\"><li>Bấm "+B("Done")+" để đóng cảnh báo.</li><li>Mở "+B("System Settings")+", vào "+B("Privacy & Security")+", kéo xuống phần Security.</li><li>Bấm "+B("Open Anyway")+". Nút này chỉ hiện khoảng một giờ sau khi bạn thử mở ứng dụng.</li></ol>"+gateMock()+box("bad","Chỉ cho phép khi bạn chắc về nguồn gốc","<p>Apple cảnh báo rằng bỏ qua lớp bảo vệ này là cách phổ biến nhất khiến máy Mac nhiễm mã độc. Nếu cảnh báo ghi rõ ứng dụng chứa malware, hãy xóa ngay.</p>"),
+  q:w?[["SmartScreen không có nút Run anyway","<p>Máy có thể đang bật Smart App Control hoặc do công ty quản lý. Hãy tìm bản khác có chữ ký số, hoặc hỏi bộ phận IT. Không nên tắt lớp bảo vệ của Windows chỉ để cài một phần mềm.</p>"],["Báo “This app can't run on your PC”","<p>Bạn tải nhầm loại chip, hoặc file tải bị thiếu. Quay lại bước chọn file.</p>"],["Báo thiếu VCRUNTIME140.dll","<p>Cài gói Visual C++ Redistributable từ trang của Microsoft. Đừng tải file .dll lẻ từ các trang lạ.</p>"]]
+   :[["Báo ứng dụng “is damaged and can't be opened”","<p>Tải lại file một lần. Nếu vẫn vậy, thường là do ứng dụng chưa được Apple xác nhận. Xem README hoặc Issues có hướng dẫn chính thức không, và chỉ làm theo khi bạn tin repo.</p>"]]},
+ {id:"use",t:"Mở và dùng thử",goal:"Kiểm tra chương trình chạy được và biết cách mở lại lần sau.",
+  html:(w?"<ol class=\"do\"><li>Bấm phím Windows, gõ tên phần mềm, nhấn Enter.</li><li>Muốn tiện hơn, bấm chuột phải vào biểu tượng rồi chọn "+B("Pin to taskbar")+".</li>":"<ol class=\"do\"><li>Nhấn Command và phím cách, gõ tên ứng dụng, nhấn Enter.</li><li>Muốn tiện hơn, giữ ứng dụng ở lại Dock.</li>")+"<li>Nếu phần mềm xin quyền truy cập, chỉ cấp quyền hợp lý với việc nó làm.</li></ol><h3>Cửa sổ đen hiện lên rồi tắt ngay</h3><p>Đó là công cụ dòng lệnh, không có giao diện để bấm. Bạn mở terminal trong thư mục chứa nó rồi gọi tên kèm <code>--help</code> để xem cách dùng.</p>"+
+  term("use",[{c:w?".\\ten-app.exe --help":"./ten-app --help",m:"Hiện danh sách lệnh của công cụ. Thay ten-app bằng tên file thật.",o:"Usage: ten-app [options] <file>\n\n  -o, --output   noi luu ket qua\n  -h, --help     xem huong dan",t:"Phần Usage cho biết cách gọi công cụ."}],w?"Apps/ten-app":"ten-app"),
+  expect:"Phần mềm mở được và hiện giao diện, hoặc hiện phần Usage nếu là công cụ dòng lệnh."},
+ {id:"after",t:"Cập nhật và gỡ cài đặt",goal:"Giữ phần mềm ở bản mới, và gỡ sạch khi không dùng nữa.",
+  html:"<h3>Cập nhật</h3><ul><li>Nếu phần mềm có mục Check for updates thì dùng mục đó.</li><li>Nếu không, vào lại Releases, tải bản mới và cài đè lên bản cũ.</li><li>Muốn được báo khi có bản mới: đăng nhập GitHub, trên trang repo bấm "+B("Watch")+", chọn "+B("Custom")+", tick "+B("Releases")+".</li></ul><h3>Gỡ cài đặt</h3>"+(w?"<ul><li>Bản cài: mở "+B("Settings")+", vào "+B("Apps")+", "+B("Installed apps")+", bấm dấu ba chấm cạnh tên phần mềm, chọn "+B("Uninstall")+".</li><li>Bản portable: xóa thư mục chứa nó.</li></ul>":"<ul><li>Mở Applications, kéo ứng dụng vào thùng rác.</li><li>Nếu cài bằng .pkg, xem README có hướng dẫn gỡ riêng không.</li></ul>")+"<p>File bộ cài trong Downloads có thể xóa sau khi cài xong.</p>",
+  expect:"Bạn đã cài xong một phần mềm từ GitHub."}];
+}
+
+/* ---------- lộ trình code ---------- */
+function codeSteps(){
+ var w=win(),p=py(),P=w?"python":"python3",f=folder(),main=p?"main.py":"";
+ var getSeg='<div class="opts" role="group" aria-label="Cách lấy code"><button type="button" class="opt" data-get="zip" aria-pressed="'+(S.get==="zip")+'">Tải file ZIP<small>Dễ nhất, không cần cài gì thêm</small></button><button type="button" class="opt" data-get="git" aria-pressed="'+(S.get==="git")+'">Dùng Git<small>Tiện khi muốn cập nhật nhiều lần</small></button></div>';
+ var base=S.get==="git"?"du-an":"Downloads";
+ var toolCmds=p?[{c:P+" --version",m:"Kiểm tra máy đã có Python chưa và là bản nào.",o:"Python 3.15.3",t:"Hiện số phiên bản là đã cài xong."},{c:P+" -m pip --version",m:"Kiểm tra pip, công cụ tải thư viện của Python.",o:w?"pip 26.x from C:\\Users\\ban\\...\\site-packages\\pip (python 3.15)":"pip 26.x from /Library/.../site-packages/pip (python 3.15)"}]
+  :[{c:"node --version",m:"Kiểm tra máy đã có Node.js chưa.",o:"v26.14.0",t:"Hiện số phiên bản là đã cài xong."},{c:w?"npm.cmd --version":"npm --version",m:"Kiểm tra npm, công cụ tải thư viện đi kèm Node.js."+(w?" Viết npm.cmd để PowerShell không chặn.":""),o:"11.21.3"}];
+ if(S.get==="git")toolCmds.push({c:"git --version",m:"Kiểm tra Git, chỉ cần nếu bạn chọn cách tải bằng Git.",o:"git version 2.5x.x"});
+ var npm=w?"npm.cmd":"npm";
+ var libs=p?[{c:P+" -m venv .venv",m:"Tạo môi trường riêng tên .venv trong thư mục dự án, để thư viện của repo này không lẫn với repo khác. Lệnh chạy vài giây và không in gì ra.",t:"Không có chữ nào hiện ra là bình thường."},
+   {c:w?".venv\\Scripts\\Activate.ps1":"source .venv/bin/activate",m:"Bật môi trường riêng. Phải làm lại mỗi lần mở terminal mới.",venv:1,t:"Đầu dòng có thêm (.venv) là đã bật."},
+   {c:"python -m pip install -r requirements.txt",m:"Tải và cài mọi thư viện có trong requirements.txt. Có thể mất vài phút.",o:"Collecting requests\n  Downloading requests-2.x.x-py3-none-any.whl\nInstalling collected packages: ...\nSuccessfully installed requests-2.x.x ...",t:"Dòng Successfully installed là thành công."}]
+  :[{c:npm+" install",m:"Tải mọi thư viện trong package.json vào thư mục node_modules. Có thể mất vài phút.",o:"added 312 packages, and audited 313 packages in 24s\n\n48 packages are looking for funding\n\nfound 0 vulnerabilities",t:"Dòng added ... packages là thành công. Chữ WARN màu vàng thường bỏ qua được."}];
+ var runs=p?[{c:"python main.py",m:"Chạy chương trình. Thay main.py bằng tên file README ghi, có thể là app.py hoặc run.py.",o:" * Running on http://127.0.0.1:5000\nPress CTRL+C to quit",t:"Có địa chỉ http thì mở nó trong trình duyệt."}]
+  :[{c:npm+" start",m:"Chạy chương trình. Nhiều repo dùng lệnh khác, hãy xem README.",o:"> ten-repo@1.0.0 start\n> node server.js\n\nServer running at http://localhost:3000",t:"Có địa chỉ http thì mở nó trong trình duyệt."},{c:npm+" run dev",m:"Lệnh thay thế, hay gặp ở các repo làm trang web. Chỉ cần một trong hai lệnh.",o:"  VITE ready in 412 ms\n\n  Local:   http://localhost:5173/"}];
+ var again=[{c:"cd ~/"+base+"/"+f,m:"Vào lại thư mục dự án.",cd:base+"/"+f}];
+ if(p)again.push({c:w?".venv\\Scripts\\Activate.ps1":"source .venv/bin/activate",m:"Bật lại môi trường riêng.",venv:1});
+ again.push({c:p?"python main.py":npm+" start",m:"Chạy chương trình. Không cần cài lại thư viện.",o:p?" * Running on http://127.0.0.1:5000":"Server running at http://localhost:3000"});
+ var up=[{c:"git pull",m:"Lấy phần code mới nhất từ GitHub.",o:"Updating 4f2c1a9..b81e6d0\nFast-forward\n README.md | 4 ++--"},{c:p?"python -m pip install -r requirements.txt":npm+" install",m:"Cài thêm thư viện mới nếu có.",o:p?"Requirement already satisfied: requests ...":"up to date, audited 313 packages in 2s"}];
+
+ return[openStep(),trustStep(),
+ {id:"readme",t:"Đọc README để biết cần gì",goal:"README là tờ hướng dẫn của tác giả. Bạn chỉ cần tìm bốn thứ: yêu cầu, lệnh cài, phần cấu hình và lệnh chạy.",
+  html:readmeMock()+"<h3>Ghi lại trước khi đi tiếp</h3><ul><li>Phiên bản "+(p?"Python":"Node.js")+" mà repo yêu cầu.</li><li>Lệnh cài đặt và lệnh chạy.</li><li>Có cần API key không, và key đó có mất phí không.</li></ul>",
+  q:[["README không có phần cài đặt","<p>Nhìn danh sách file. Có <code>requirements.txt</code> hoặc <code>pyproject.toml</code> là Python. Có <code>package.json</code> là Node.js. Bạn vẫn đi theo các bước ở đây được.</p>"],["README bảo dùng Docker","<p>Docker đóng gói sẵn mọi thứ cần thiết. Nếu repo có cả hai cách, cách "+(p?"Python":"Node.js")+" ở đây nhẹ hơn cho lần đầu.</p>"]]},
+ {id:"tool",t:"Cài "+(p?"Python":"Node.js")+(S.get==="git"?" và Git":""),goal:"Đây là chương trình dùng để chạy code của repo. Chỉ cần cài một lần cho mọi repo cùng loại.",
+  html:(p?(w?"<h3>Cài Python trên Windows</h3><ol class=\"do\"><li>Mở Microsoft Store, tìm <strong>Python install manager</strong> của Python Software Foundation. Hoặc tải từ "+ext("https://www.python.org/downloads/","python.org/downloads")+".</li><li>Bấm "+B("Install")+".</li><li>Mở terminal: bấm phím Windows, gõ <code>terminal</code>, nhấn Enter.</li><li>Gõ <code>python</code>. Lần đầu nó có thể hỏi vài câu thiết lập và tự tải bản Python mới nhất. Nếu hỏi thêm vào PATH, trả lời <code>y</code>.</li><li>Khi thấy dấu <code>&gt;&gt;&gt;</code>, gõ <code>exit()</code> để thoát.</li></ol>"+box("","Hướng dẫn cũ có thể khác","<p>Nhiều video cũ bảo tải file .exe rồi tick “Add python.exe to PATH”. Kiểu bộ cài đó vẫn còn cho bản 3.15 trở về trước, nhưng sẽ không ra từ bản 3.16.</p>")
+     :"<h3>Cài Python trên Mac</h3><ol class=\"do\"><li>Vào "+ext("https://www.python.org/downloads/","python.org/downloads")+", tải bộ cài cho macOS.</li><li>Mở file .pkg và làm theo từng màn hình.</li><li>Mở terminal: nhấn Command và phím cách, gõ <code>Terminal</code>, nhấn Enter.</li></ol><p>Trên Mac, lệnh là <code>python3</code>, không phải <code>python</code>. Sau khi bật môi trường riêng ở bước sau thì dùng <code>python</code> được.</p>")
+   :"<h3>Cài Node.js</h3><ol class=\"do\"><li>Vào "+ext("https://nodejs.org/en/download","nodejs.org/en/download")+".</li><li>Chọn bản có chữ <strong>LTS</strong>, là bản được hỗ trợ lâu dài. Lấy file "+(w?"<code>.msi</code>":"<code>.pkg</code>")+".</li><li>Mở file, bấm "+B(w?"Next":"Continue")+" qua từng màn hình, giữ nguyên các lựa chọn mặc định.</li>"+(w?"<li>Nếu có ô hỏi cài thêm công cụ biên dịch (Tools for Native Modules), để trống.</li>":"")+"</ol>")+
+   (S.get==="git"?"<h3>Cài Git</h3>"+(w?"<p>Tải từ "+ext("https://git-scm.com/downloads","git-scm.com/downloads")+", bấm Next với mọi lựa chọn mặc định.</p>":"<p>Mở Terminal, gõ <code>xcode-select --install</code> rồi bấm "+B("Install")+". Git nằm trong bộ công cụ này.</p>"):"")+
+   "<h3>Kiểm tra đã cài được chưa</h3><p><strong>Đóng terminal cũ, mở cửa sổ mới</strong>, rồi chạy:</p>"+term("tool",toolCmds,""),
+  expect:"Mỗi lệnh trả về một số phiên bản. Số của bạn có thể khác ví dụ.",
+  q:[p?["README yêu cầu một bản Python cũ hơn",w?"<p>Gõ <code>py install 3.12</code> (thay số theo README). Ở bước cài thư viện, tạo môi trường bằng <code>py -V:3.12 -m venv .venv</code> thay cho lệnh mặc định.</p>":"<p>Tải đúng bản đó từ python.org. Ở bước cài thư viện, dùng <code>python3.12 -m venv .venv</code> (thay số theo README).</p>"]:["README yêu cầu một bản Node.js cụ thể","<p>Trên trang tải của Node.js có ô chọn phiên bản. Chọn đúng số chính, ví dụ 24, rồi tải bộ cài.</p>"],
+     ["Báo không tìm thấy lệnh",w&&p?"<p>Đóng hẳn terminal và mở lại. Nếu gõ <code>python</code> mà mở ra Microsoft Store, bấm phím Windows, tìm <strong>Manage app execution aliases</strong>, tắt rồi bật lại mục <strong>Python (default)</strong>.</p>":"<p>Đóng hẳn terminal và mở lại. Nếu vẫn lỗi, khởi động lại máy rồi thử lần nữa.</p>"]]},
+ {id:"get",t:"Lấy code về máy",goal:"Chọn một trong hai cách. Các lệnh ở bước sau tự đổi theo cách bạn chọn.",
+  html:getSeg+(S.get==="zip"?"<ol class=\"do\"><li>Trên trang repo, bấm nút "+B("Code")+", rồi "+B("Download ZIP")+".</li><li>Mở Downloads. "+(w?"Bấm chuột phải vào file, chọn "+B("Extract All")+", rồi "+B("Extract")+".":"Bấm đúp vào file để giải nén.")+"</li><li>Bạn có thư mục <code>"+esc(f)+"</code>. Đuôi có thể là <code>-master</code> tùy repo.</li></ol>"+repoMock("code")+(w?box("","Thư mục lồng nhau","<p>Windows hay tạo hai lớp thư mục trùng tên. Hãy mở vào đến khi thấy file README.md, đó mới là thư mục dự án.</p>"):"")
+    :"<p>Mở terminal rồi chạy lần lượt:</p>"+term("get",[{c:"mkdir ~/du-an",m:"Tạo thư mục du-an để chứa các repo. Chỉ làm một lần.",t:"Đã tạo thư mục."},{c:"cd ~/du-an",m:"Đi vào thư mục đó.",cd:"du-an"},{c:"git clone "+url(".git"),m:"Tải toàn bộ repo về, kèm lịch sử."+(S.name?"":" Dán link repo ở đầu trang để có đúng lệnh của bạn."),o:"Cloning into '"+repo()+"'...\nremote: Enumerating objects: 842, done.\nReceiving objects: 100% (842/842), 1.92 MiB, done.",t:"Chữ done là tải xong."}],"")),
+  expect:"Có một thư mục trên máy, mở ra thấy README.md và "+(p?"requirements.txt":"package.json")+".",
+  q:[["Git hỏi tên đăng nhập và mật khẩu","<p>Thường do link sai, hoặc repo là Private. Repo Public không cần đăng nhập để tải. Kiểm tra lại link trước.</p>"],["Chạy bản ZIP thì báo thiếu file","<p>Một số repo có phần con (submodule) hoặc file lớn không nằm trong ZIP. Hãy đổi sang cách dùng Git và làm theo README.</p>"]]},
+ {id:"term",t:"Mở terminal đúng thư mục",goal:"Đây là chỗ người mới hay sai nhất. Lệnh chỉ chạy đúng khi terminal đang đứng trong thư mục dự án.",
+  html:(w?"<ol class=\"do\"><li>Mở thư mục <code>"+esc(f)+"</code>, chỗ có file README.md.</li><li>Bấm chuột phải vào khoảng trống, chọn "+B("Open in Terminal")+".</li></ol><p>Trên Windows 10: bấm vào thanh địa chỉ của thư mục, gõ <code>powershell</code>, nhấn Enter.</p>":"<ol class=\"do\"><li>Mở Terminal.</li><li>Gõ <code>cd</code> rồi thêm một dấu cách.</li><li>Kéo thư mục <code>"+esc(f)+"</code> từ Finder thả vào cửa sổ Terminal, rồi nhấn Enter.</li></ol>")+
+  "<p>Hoặc gõ lệnh trực tiếp. Lệnh <code>ls</code> giúp bạn chắc mình đứng đúng chỗ:</p>"+term("term",[{c:"cd ~/"+base+"/"+f,m:"Đi vào thư mục dự án. Nếu tên có dấu cách, đặt trong dấu ngoặc kép.",cd:base+"/"+f},{c:"ls",m:"Liệt kê file ở thư mục hiện tại.",o:(p?"README.md\nmain.py\nrequirements.txt\nsrc":"README.md\npackage.json\npackage-lock.json\nsrc"),t:"Thấy "+(p?"requirements.txt":"package.json")+" là đúng chỗ."}],""),
+  expect:"Lệnh ls hiện ra "+(p?"requirements.txt":"package.json")+".",
+  q:[["Cách dán lệnh vào terminal",w?"<p>Nhấn Ctrl + V, hoặc bấm chuột phải. Dán xong nhấn Enter để chạy.</p>":"<p>Nhấn Command + V, rồi Enter để chạy.</p>"],["Gõ nhanh tên thư mục dài","<p>Gõ vài chữ đầu rồi nhấn phím Tab, terminal tự điền phần còn lại.</p>"]]},
+ {id:"libs",t:"Cài thư viện của repo",goal:"Repo thường dùng lại code của người khác, gọi là thư viện. Bước này tải chúng về.",
+  html:box("","Từ bước này, code lạ bắt đầu chạy trên máy bạn","<p>Thư viện có thể chạy lệnh trong lúc cài. Chỉ làm tiếp nếu bước kiểm tra độ tin cậy đã ổn.</p>")+term("libs",libs,base+"/"+f)+
+  (p?"<h3>Nếu repo không có requirements.txt</h3><ul><li>Có <code>pyproject.toml</code> hoặc <code>setup.py</code>: chạy <code>python -m pip install .</code> (có dấu chấm ở cuối).</li><li>Có <code>uv.lock</code>: repo dùng công cụ uv, làm theo README.</li></ul>":"<h3>Nếu repo không dùng npm</h3><ul><li>Có <code>pnpm-lock.yaml</code>: dùng pnpm.</li><li>Có <code>yarn.lock</code>: dùng yarn.</li><li>Có <code>bun.lock</code>: dùng bun.</li></ul><p>Khi đó làm theo lệnh trong README, vì mỗi công cụ cần cài riêng.</p>"),
+  expect:p?"Dòng cuối có chữ Successfully installed, và đầu dòng lệnh có (.venv).":"Có dòng added ... packages, và thư mục có thêm node_modules.",
+  q:p?[["Windows báo “running scripts is disabled on this system”",w?"<p>Chạy lệnh dưới đây, nó chỉ cho phép trong cửa sổ đang mở, rồi thử bật .venv lại:</p><p><code>Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope Process</code></p>":"<p>Lỗi này chỉ có trên Windows.</p>"],["Chữ đỏ rất dài khi cài","<p>Kéo xuống dòng cuối, tìm chữ ERROR. Dán dòng đó vào mục Tra lỗi. Hay gặp nhất là phiên bản Python quá mới so với repo.</p>"]]
+   :[["Báo có vulnerabilities","<p>Đó là cảnh báo về thư viện có lỗ hổng đã biết. Chạy thử trên máy mình thì vẫn dùng được, nhưng đừng đưa lên mạng cho người khác dùng. Tránh chạy <code>npm audit fix --force</code>, vì nó có thể làm hỏng dự án.</p>"]]},
+ {id:"env",t:"Điền cấu hình nếu repo cần",goal:"Nhiều repo cần API key hoặc vài thông số riêng, đặt trong file tên .env. Không có file .env.example và README không nhắc đến thì bỏ qua bước này.",
+  html:term("env",[{c:"cp .env.example .env",m:"Tạo file .env từ file mẫu của tác giả.",t:"Đã tạo file .env."},{c:w?"notepad .env":"open -e .env",m:"Mở file để điền.",t:"Trên máy thật, cửa sổ soạn thảo sẽ mở ra."}],base+"/"+f,p)+
+  "<h3>Cách điền</h3><p>Mỗi dòng là một mục, viết liền, không có dấu cách quanh dấu bằng:</p><p><code>API_KEY=dan-key-cua-ban-vao-day</code></p>"+box("bad","API key là mật khẩu","<p>Ai có key đều dùng được tài khoản của bạn và bạn là người trả tiền. Đừng gửi file .env cho ai, đừng chụp màn hình có key, đừng đưa nó lên GitHub. Nếu lỡ lộ, vào trang cấp key để hủy và tạo key mới.</p>"),
+  q:[["Không nhìn thấy file .env trong thư mục",w?"<p>Mở "+B("View")+", "+B("Show")+", bật "+B("Hidden items")+" và "+B("File name extensions")+".</p>":"<p>Trong Finder, nhấn Command + Shift + dấu chấm để hiện file ẩn.</p>"]]},
+ {id:"run",t:"Chạy chương trình",goal:"Dùng lệnh ở phần Usage của README. Dưới đây là lệnh hay gặp.",
+  html:term("run",runs,base+"/"+f,p)+"<h3>Chương trình chạy ở đâu?</h3><ul><li><strong>Có địa chỉ http://localhost hoặc 127.0.0.1:</strong> chép vào trình duyệt. Địa chỉ này chỉ mở được trên máy bạn.</li><li><strong>Hiện câu hỏi trong terminal:</strong> gõ câu trả lời rồi nhấn Enter.</li><li><strong>Mở cửa sổ riêng:</strong> dùng như phần mềm bình thường.</li><li><strong>In kết quả rồi dừng:</strong> chương trình đã làm xong việc.</li></ul><p>Đừng đóng terminal khi đang dùng, vì đóng là chương trình tắt. Muốn dừng, bấm vào terminal rồi nhấn <strong>Ctrl + C</strong> (Mac cũng dùng Control, không phải Command).</p>",
+  expect:"Chương trình phản hồi mà không có chữ Error"+(p?" hay Traceback":"")+".",
+  q:[["Không biết lệnh chạy là gì",p?"<p>Thử tìm file <code>main.py</code>, <code>app.py</code> hoặc <code>run.py</code>. Nếu requirements.txt có chữ streamlit, lệnh thường là <code>streamlit run app.py</code>.</p>":"<p>Chạy <code>"+npm+" run</code> để xem danh sách lệnh có sẵn của repo. Lệnh hay dùng là start hoặc dev.</p>"],["Terminal đứng im","<p>Nếu dòng cuối có chữ running hoặc listening thì chương trình đang chạy, không phải bị treo.</p>"]]},
+ {id:"after",t:"Mở lại, cập nhật và gỡ",goal:"Từ lần sau, bạn chỉ cần vài lệnh ngắn.",
+  html:"<h3>Mở lại lần sau</h3>"+term("again",again,"")+"<h3>Cập nhật bản mới</h3>"+(S.get==="git"?term("up",up,base+"/"+f,p):"<p>Tải ZIP mới, giải nén thành thư mục mới, chép file <code>.env</code> cũ sang (nếu có), rồi cài thư viện lại. Nếu hay cập nhật, nên chuyển sang dùng Git.</p>")+"<h3>Gỡ</h3><p>Xóa thư mục dự án là gần như sạch, vì thư viện nằm luôn trong đó ("+(p?"<code>.venv</code>":"<code>node_modules</code>")+"). Nhớ giữ lại dữ liệu bạn cần. "+(p?"Python":"Node.js")+" để lại dùng cho repo khác.</p>",
+  expect:"Bạn đã chạy được một repo dạng code trên máy mình."}];
+}
+
+/* ---------- chưa biết loại ---------- */
+var KIND=[
+ ["Mục Releases có file .exe, .msi, .dmg hoặc .pkg","exe","Repo có file cài sẵn","Đây là cách dễ nhất, dù repo có cả code."],
+ ["Có requirements.txt, pyproject.toml hoặc nhiều file .py","py","Repo dạng code Python","Bạn cần cài Python rồi chạy vài lệnh."],
+ ["Có package.json","node","Repo dạng code Node.js","Bạn cần cài Node.js rồi chạy vài lệnh."],
+ ["Có Dockerfile hoặc docker-compose.yml",null,"Repo chạy được bằng Docker","Cài Docker Desktop rồi làm theo README, lệnh hay gặp là <code>docker compose up</code>. Nếu repo có thêm package.json hoặc requirements.txt, bạn có thể đi theo cách Node.js hoặc Python."],
+ ["Chỉ có index.html, file .css và .js",null,"Trang web tĩnh","Tải ZIP, giải nén, bấm đúp file index.html để mở trong trình duyệt. Không cần cài gì."],
+ ["Chỉ có file .md hoặc .pdf",null,"Repo tài liệu","Đọc ngay trên GitHub, không cần cài."],
+ ["Có Cargo.toml, go.mod, CMakeLists.txt hoặc .sln",null,"Repo phải biên dịch","Loại này khó với người mới. Tìm file cài sẵn trong Releases trước. Nếu không có, hãy hỏi trong Issues hoặc tìm phần mềm thay thế."]];
+function unknownView(){return'<section class="step"><h2 tabindex="-1">Xác định loại repo</h2><p class="goal">Mở trang repo, xem mục Releases và danh sách file. Bạn thấy gì? Nếu thấy nhiều thứ, chọn dòng nằm trên cùng.</p><div style="margin-top:18px" class="opts">'+KIND.map(function(k,i){return'<button type="button" class="opt" style="width:100%" data-kind="'+i+'" aria-pressed="false">'+k[0]+"</button>"}).join("")+'</div><div data-kindout aria-live="polite"></div></section>'}
+
+/* ---------- lỗi ---------- */
+var E=[
+ ["Máy không tìm thấy lệnh","is not recognized / command not found",/not recognized|command not found|không được nhận/i,["Kiểm tra gõ đúng tên lệnh.","Đóng terminal, mở cửa sổ mới rồi thử lại.","Nếu vẫn lỗi, bạn chưa cài phần mềm đó (Python, Node.js hoặc Git). Quay lại bước cài."]],
+ ["Gõ python nhưng mở Microsoft Store","Python was not found; run without arguments to install from the Microsoft Store",/python was not found|microsoft store/i,["Cài Python install manager từ Microsoft Store hoặc python.org.","Nếu đã cài, tìm Manage app execution aliases trong menu Start, tắt rồi bật lại Python (default)."]],
+ ["Windows chặn chạy script","running scripts is disabled on this system",/running scripts is disabled|unauthorizedaccess|executionpolicy/i,["Chạy <code>Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope Process</code>, chỉ có tác dụng trong cửa sổ đang mở.","Với npm, có thể viết <code>npm.cmd install</code> thay cho npm install."]],
+ ["Đứng sai thư mục (Python)","No such file or directory: 'requirements.txt' / can't open file 'main.py'",/no such file or directory|can't open file|could not open requirements/i,["Gõ <code>ls</code> để xem file. Không thấy requirements.txt là sai chỗ.","Dùng <code>cd</code> để vào đúng thư mục, để ý thư mục lồng nhau khi giải nén ZIP."]],
+ ["Đứng sai thư mục (Node.js)","npm error enoent Could not read package.json",/enoent|could not read package\.json/i,["Gõ <code>ls</code> để tìm package.json.","Nếu nó nằm trong thư mục con như app hoặc frontend, dùng <code>cd</code> vào đó."]],
+ ["Thiếu thư viện Python","ModuleNotFoundError: No module named 'requests'",/modulenotfounderror|no module named/i,["Kiểm tra đầu dòng có (.venv) chưa. Chưa có thì bật lại môi trường.","Chạy lại <code>python -m pip install -r requirements.txt</code>."]],
+ ["Thiếu thư viện Node.js","Error: Cannot find module 'express'",/cannot find module|err_module_not_found/i,["Chạy <code>npm install</code> trong thư mục có package.json.","Vẫn lỗi thì xóa thư mục node_modules rồi cài lại."]],
+ ["Mac không cho cài thư viện chung","error: externally-managed-environment",/externally-managed/i,["Tạo và bật môi trường riêng .venv trước, rồi cài lại.","Đừng dùng <code>--break-system-packages</code> trên máy mình."]],
+ ["Không có bản thư viện phù hợp","ERROR: Could not find a version that satisfies the requirement / No matching distribution",/no matching distribution|could not find a version|requires-python|requires a different python/i,["Thường do bản Python quá mới hoặc quá cũ. Xem README yêu cầu bản nào.","Trên Windows, cài bản đó bằng <code>py install 3.12</code>, xóa thư mục .venv, tạo lại bằng <code>py -V:3.12 -m venv .venv</code>."]],
+ ["Thiếu công cụ biên dịch","Microsoft Visual C++ 14.0 or greater is required / gyp ERR!",/visual c\+\+ 14|gyp err|failed building wheel|failed to build/i,["Thử bản Python hoặc Node.js cũ hơn một chút, đúng số README ghi. Cách này thường đủ.","Nếu không được, cài Microsoft C++ Build Tools (Windows) hoặc chạy <code>xcode-select --install</code> (Mac)."]],
+ ["Thư viện Node.js xung đột phiên bản","npm error ERESOLVE unable to resolve dependency tree",/eresolve|dependency tree|peer dep/i,["Dùng đúng phiên bản Node.js mà README yêu cầu.","Nếu Issues của repo có gợi ý, thử <code>npm install --legacy-peer-deps</code>."]],
+ ["Phiên bản Node.js không hợp","npm warn EBADENGINE Unsupported engine",/ebadengine|unsupported engine/i,["Đọc dòng required trong thông báo để biết bản cần dùng.","Tải đúng bản đó từ nodejs.org."]],
+ ["Cổng đang bị chiếm","EADDRINUSE: address already in use :::3000",/eaddrinuse|address already in use|port \d+ is/i,["Có thể chương trình vẫn chạy ở terminal khác. Tìm cửa sổ đó, nhấn Ctrl + C.","Không tìm thấy thì khởi động lại máy, hoặc đổi số cổng theo README."]],
+ ["Không đủ quyền","Permission denied / EACCES / Access is denied",/permission denied|eacces|eperm|access is denied/i,["Chuyển dự án vào thư mục của bạn, không để trong Program Files hay thư mục hệ thống.","Đóng các chương trình đang mở file trong dự án rồi thử lại.","Đừng vội thêm sudo hoặc chạy bằng quyền Administrator."]],
+ ["Git không tìm thấy repo","fatal: repository not found",/repository .*not found|repository not found/i,["Kiểm tra lại link, từng chữ.","Repo có thể đã bị xóa, đổi tên hoặc là Private."]],
+ ["Đường dẫn quá dài trên Windows","Filename too long",/filename too long|path too long/i,["Đặt dự án ở chỗ có đường dẫn ngắn, ví dụ <code>C:\\du-an</code>.","Với Git, chạy <code>git config --global core.longpaths true</code> rồi tải lại."]],
+ ["API key sai hoặc chưa điền","401 Unauthorized / Invalid API key",/401|unauthorized|invalid api key|api key/i,["Kiểm tra file .env: đúng tên mục, không thừa dấu cách.","Tắt chương trình rồi chạy lại để nó đọc .env mới.","Xem key còn hạn và tài khoản còn tiền không."]],
+ ["Bị giới hạn số lần gọi","429 Too Many Requests / rate limit",/429|too many requests|rate limit|quota/i,["Đợi vài phút rồi thử lại.","Kiểm tra hạn mức trên trang cấp API key."]],
+ ["Lỗi khi in chữ tiếng Việt","UnicodeEncodeError: 'charmap' codec can't encode",/unicodeencodeerror|unicodedecodeerror|charmap/i,["Trong PowerShell, chạy <code>$env:PYTHONUTF8=1</code> rồi chạy lại chương trình."]],
+ ["Không kết nối được mạng","ETIMEDOUT / ECONNRESET / Connection timed out",/etimedout|econnreset|timed out|could not resolve host|certificate/i,["Kiểm tra mạng rồi chạy lại đúng lệnh đó.","Tắt VPN hoặc đổi mạng. Mạng công ty có thể chặn, khi đó hỏi bộ phận IT."]],
+ ["File không hợp với máy","This app can't run on your PC / Bad CPU type",/can't run on your pc|bad cpu type|not a valid win32/i,["Bạn tải nhầm loại chip. Xem lại x64 hay arm64 rồi tải bản đúng.","Dung lượng file nhỏ bất thường là tải bị thiếu, hãy tải lại."]],
+ ["Thiếu file hệ thống của Windows","VCRUNTIME140.dll was not found",/vcruntime|msvcp|\.dll/i,["Cài Visual C++ Redistributable từ trang của Microsoft.","Không tải file .dll lẻ từ trang lạ."]],
+ ["Lỗi cú pháp Python","SyntaxError: invalid syntax",/syntaxerror/i,["Nếu bạn chưa sửa code, thường do bản Python quá cũ. Cài bản README yêu cầu.","Nếu bạn vừa gõ lệnh pip trong dấu >>>, gõ <code>exit()</code> để ra ngoài rồi chạy lại."]]];
+function errCard(e){return'<article class="err"><h3>'+e[0]+'</h3><span class="file">'+esc(e[1])+"</span><ul>"+e[3].map(function(x){return"<li>"+x+"</li>"}).join("")+"</ul></article>"}
+function errList(q){
+  q=q.trim();if(!q)return E.map(errCard).join("");
+  var hit=E.filter(function(e){return e[2].test(q)});
+  if(!hit.length){var l=q.toLowerCase();hit=E.filter(function(e){return(e[0]+" "+e[1]).toLowerCase().indexOf(l)>=0})}
+  return hit.length?hit.map(errCard).join(""):box("","Chưa có lỗi này trong danh sách","<p>Chép dòng cuối của thông báo, tìm trong mục Issues của repo"+(S.name?" ("+ext(url("/issues?q="),"mở Issues của "+esc(repo()))+")":"")+", rồi tìm trên Google. Khi hỏi người khác, gửi cả lệnh bạn đã chạy, hệ điều hành và nguyên văn lỗi. Che API key trước.</p>");
+}
+
+var W=[["Repo","Thư mục của một dự án trên GitHub, kèm lịch sử chỉnh sửa."],["README","Trang hướng dẫn của repo."],["Releases","Nơi đăng các bản phát hành kèm file cài sẵn."],["Assets","Danh sách file tải về của một bản phát hành."],["Terminal","Cửa sổ gõ lệnh cho máy tính. Trên Windows, bên trong thường là PowerShell."],["Lệnh","Một dòng chữ yêu cầu máy làm một việc. Nhấn Enter để chạy."],["Thư mục hiện tại","Nơi terminal đang đứng. Lệnh tìm file ở đây trước."],["PATH","Danh sách nơi máy tìm chương trình khi bạn gõ tên lệnh. Chương trình không có trong PATH sẽ báo không tìm thấy."],["Python, Node.js","Hai chương trình phổ biến dùng để chạy code của repo."],["pip, npm","Công cụ tải thư viện. pip đi với Python, npm đi với Node.js."],["Thư viện (dependency)","Code có sẵn của người khác mà repo dùng lại."],["Môi trường ảo (.venv)","Chỗ chứa thư viện riêng cho một dự án Python."],["Git clone","Tải cả repo về máy bằng Git."],["Git pull","Lấy phần thay đổi mới nhất về bản đã clone."],["Localhost","Chính máy của bạn. Địa chỉ localhost chỉ mở được trên máy đang chạy chương trình."],["Port (cổng)","Con số sau dấu hai chấm, ví dụ 3000. Mỗi chương trình dùng một cổng riêng."],["File .env","Nơi lưu cấu hình và API key. Không chia sẻ file này."],["API key","Chuỗi ký tự giống mật khẩu, dùng để chương trình gọi một dịch vụ bằng tài khoản của bạn."],["x64, arm64","Hai loại chip. Chọn file tải đúng loại chip của máy."],["LTS","Bản được hỗ trợ lâu dài, ổn định hơn bản mới nhất."],["SHA-256","Mã giống dấu vân tay của file, dùng để biết file có bị thay đổi không."],["Portable","Bản giải nén là dùng, không cần cài."],["Mã nguồn mở","Code công khai cho mọi người xem. Được dùng lại đến đâu tùy vào file LICENSE."]];
+function wordList(q){q=q.trim().toLowerCase();var l=W.filter(function(w){return!q||(w[0]+" "+w[1]).toLowerCase().indexOf(q)>=0});return l.length?'<dl class="words">'+l.map(function(w){return"<div><dt>"+w[0]+"</dt><dd>"+w[1]+"</dd></div>"}).join("")+"</dl>":"<p>Không có từ này. Thử gõ ngắn hơn.</p>"}
+
+/* ---------- vẽ trang ---------- */
+function list(){return S.path==="exe"?exeSteps():codeSteps()}
+function dk(id){return S.os+"/"+S.path+"/"+id}
+function stepHtml(s,i,n,single){
+  var last=i===n-1,d=S.done[dk(s.id)];
+  return'<section class="step" id="s-'+s.id+'"><p class="count">Bước '+(i+1)+" trên "+n+'</p><h2 tabindex="-1">'+s.t+'</h2><p class="goal">'+s.goal+"</p>"+s.html+(s.expect?box("good","Làm đúng thì bạn sẽ thấy","<p>"+s.expect+"</p>"):"")+(s.q?"<h3>Nếu gặp vướng mắc</h3>"+qs(s.q):"")+
+  (single?'<div class="nextbar">'+(i?'<button type="button" class="back" data-go="'+(i-1)+'">Bước trước</button>':"")+'<button type="button" class="go" data-done="'+s.id+'">'+(last?(d?"Đã hoàn thành":"Đánh dấu hoàn thành"):"Xong, sang bước "+(i+2))+"</button></div>":"")+"</section>";
+}
+function picker(){
+  $("#osOpts").innerHTML=[["win","Windows",""],["mac","Mac",""]].map(function(o){return'<button type="button" class="opt" data-os="'+o[0]+'" aria-pressed="'+(S.os===o[0])+'">'+o[1]+"</button>"}).join("");
+  $("#pathOpts").innerHTML=[["exe","File cài sẵn",win()?".exe, .msi":".dmg, .pkg"],["py","Code Python","requirements.txt"],["node","Code Node.js","package.json"],["none","Chưa biết","Giúp tôi xác định"]].map(function(o){return'<button type="button" class="opt" data-path="'+o[0]+'" aria-pressed="'+(S.path===o[0])+'">'+o[1]+"<small>"+o[2]+"</small></button>"}).join("");
+}
+function hint(){
+  var h=$("#repoHint"),bad=S.raw&&!S.name;
+  h.className="hint"+(S.name?" ok":bad?" no":"");
+  h.textContent=S.name?"Đã nhận repo "+owner()+"/"+repo()+". Các lệnh bên dưới dùng đúng tên này.":bad?"Link chưa đúng dạng github.com/chủ-repo/tên-repo.":"Dán link vào đây để các lệnh tự điền đúng tên repo của bạn.";
+}
+function render(focus){
+  T={};picker();hint();
+  $$(".tab").forEach(function(b){if(b.dataset.view===S.view)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  var m=$("#main");
+  if(S.view==="errors")m.innerHTML='<div class="plain"><h2 tabindex="-1">Tra lỗi</h2><p>Dán dòng báo lỗi vào đây. Dòng quan trọng nhất thường nằm cuối cùng.</p><label class="sr" for="eq">Nội dung lỗi</label><textarea class="field file" id="eq" rows="3" spellcheck="false" placeholder="Ví dụ: ModuleNotFoundError: No module named \'requests\'"></textarea><div id="eout" aria-live="polite">'+errList("")+"</div></div>";
+  else if(S.view==="words")m.innerHTML='<div class="plain"><h2 tabindex="-1">Từ điển</h2><p>Các từ hay gặp trong README và trong trang này.</p><label class="sr" for="wq">Tìm từ</label><input class="field" id="wq" placeholder="Tìm từ, ví dụ: PATH"><div id="wout">'+wordList("")+"</div></div>";
+  else if(S.path==="none")m.innerHTML='<div class="guide" style="display:block">'+unknownView()+"</div>";
+  else{
+    var L=list(),n=L.length;if(S.step>=n||S.step<0)S.step=0;
+    var dn=L.filter(function(s){return S.done[dk(s.id)]}).length;
+    var wide=matchMedia("(min-width:900px)").matches;
+    m.innerHTML='<div class="guide"><aside class="rail"><div>Đã xong '+dn+" trên "+n+' bước</div><div class="bar"><i style="width:'+Math.round(dn/n*100)+'%"></i></div><details'+(wide?" open":"")+'><summary>Danh sách các bước</summary><ol>'+L.map(function(s,i){var d=S.done[dk(s.id)];return'<li><button type="button" data-go="'+i+'" class="'+(d?"done ":"")+(!S.all&&i===S.step?"now":"")+'"'+(!S.all&&i===S.step?' aria-current="step"':"")+'><span class="n">'+(d?"✓":i+1)+"</span><span>"+s.t+(d?'<span class="sr"> (đã xong)</span>':"")+"</span></button></li>"}).join("")+'</ol></details><div class="tools"><button type="button" class="text-btn" data-all>'+(S.all?"Xem từng bước":"Xem tất cả các bước")+'</button><button type="button" class="text-btn" data-clear>Làm lại từ đầu</button></div></aside><div>'+(S.all?L.map(function(s,i){return stepHtml(s,i,n,false)}).join(""):stepHtml(L[S.step],S.step,n,true))+"</div></div>";
+  }
+  save();
+  if(focus){var t=$(typeof focus==="string"?focus+" h2":"#main h2");if(t){t.focus({preventScroll:true});var y=t.getBoundingClientRect().top+window.pageYOffset-60;window.scrollTo(0,Math.max(0,y))}}
+}
+
+function copy(text,btn){
+  function ok(){btn.textContent="Đã chép";say("Đã chép lệnh");setTimeout(function(){btn.textContent="Sao chép"},1600)}
+  function old(){var a=document.createElement("textarea");a.value=text;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();var r=false;try{r=document.execCommand("copy")}catch(e){}a.remove();if(r)ok();else{btn.textContent="Hãy chép tay";setTimeout(function(){btn.textContent="Sao chép"},2200)}}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(ok,old);else old();
+}
+
+document.addEventListener("click",function(ev){
+  var b=ev.target.closest("button");if(!b)return;var d=b.dataset;
+  if(d.os){S.os=d.os;render()}
+  else if(d.path){S.path=d.path;S.step=0;S.view="guide";render()}
+  else if(d.view){S.view=d.view;render()}
+  else if(d.get){S.get=d.get;var y=window.pageYOffset;render();window.scrollTo(0,y)}
+  else if(d.go!=null){var i=+d.go;if(S.all){var el=$("#s-"+list()[i].id);el.scrollIntoView({block:"start"});$("h2",el).focus({preventScroll:true})}else{S.step=i;render(true)}}
+  else if(d.done){S.done[dk(d.done)]=1;var n=list().length;if(S.step<n-1){S.step++;render(true)}else{render();say("Đã hoàn thành tất cả các bước")}}
+  else if("all" in d){S.all=!S.all;render(true)}
+  else if("clear" in d){Object.keys(S.done).forEach(function(k){if(k.indexOf(S.os+"/"+S.path+"/")===0)delete S.done[k]});S.trust={};S.step=0;render(true)}
+  else if(d.copy!=null)copy(d.copy,b)
+  else if(d.tip!=null){
+    var m=b.closest(".mock"),c=$(".cap",m);
+    if(b.classList.contains("quiz")){$$(".quiz",m).forEach(function(x){x.classList.remove("right","wrong")});b.classList.add(d.res==="ok"?"right":"wrong")}
+    c.textContent=(b.classList.contains("quiz")?(d.res==="ok"?"Chọn đúng. ":"Chưa đúng. "):"")+d.tip.replace(/^Đúng (cho|rồi)/,function(x){return x});
+    c.className="cap"+(d.res?" "+d.res:"");
+    if(d.show)$$('[data-id="'+d.show+'"]',m).forEach(function(x){x.hidden=false});
+  }
+  else if("auto" in d)auto(b.closest(".term").dataset.term)
+  else if("reset" in d){var r=b.closest(".term"),t=T[r.dataset.term];t.cwd=t.cwd0;t.venv=t.venv0;t.ran={};$(".log",r).textContent=""}
+  else if(d.kind!=null){
+    var k=KIND[+d.kind];$$("[data-kind]").forEach(function(x){x.setAttribute("aria-pressed",x===b)});
+    var o=$("[data-kindout]");o.innerHTML=box("good",k[2],"<p>"+k[3]+"</p>")+(k[1]?'<button type="button" class="go" data-path="'+k[1]+'">Xem hướng dẫn cho loại này</button>':"");
+    o.scrollIntoView({block:"nearest"});
+  }
+});
+document.addEventListener("submit",function(ev){ev.preventDefault();var r=ev.target.closest(".term");if(!r)return;var i=$("input",r);run(r.dataset.term,i.value);i.value=""});
+document.addEventListener("change",function(ev){var k=ev.target.dataset.trust;if(!k)return;S.trust[k]=ev.target.checked;$$("[data-verdict]").forEach(function(v){v.innerHTML=verdict()});save()});
+document.addEventListener("input",function(ev){
+  var t=ev.target;
+  if(t.id==="eq")$("#eout").innerHTML=errList(t.value);
+  else if(t.id==="wq")$("#wout").innerHTML=wordList(t.value);
+  else if("hash" in t.dataset){
+    var v=[$("#h1").value,$("#h2").value].map(function(x){return x.trim().toLowerCase().replace(/^sha256:/,"").replace(/\s/g,"")}),o=$("[data-hashout]"),hex=/^[0-9a-f]{64}$/;
+    if(!v[0]||!v[1]){o.className="hint";o.textContent="Dán hai mã vào để so. Chữ hoa hay chữ thường đều được."}
+    else if(!hex.test(v[0])||!hex.test(v[1])){o.className="hint no";o.textContent="Mã SHA-256 phải có đúng 64 ký tự gồm số và chữ a đến f. Kiểm tra xem bạn chép đủ chưa."}
+    else if(v[0]===v[1]){o.className="hint ok";o.textContent="Hai mã giống nhau. File tải về đúng là file tác giả đăng."}
+    else{o.className="hint no";o.textContent="Hai mã khác nhau. Đừng mở file. Xóa đi và tải lại, vẫn khác thì không cài."}
+  }
+  else if(t.id==="repo"){
+    S.raw=t.value.trim();var m=S.raw.match(/^(?:https?:\/\/)?(?:www\.)?github\.com\/([A-Za-z0-9-]+)\/([A-Za-z0-9._-]+)/i);
+    S.owner=m?m[1]:"";S.name=m?m[2].replace(/\.git$/i,""):"";
+    if(S.view==="guide")render();else{hint();save()}
+  }
+});
+$("#repo").value=S.raw;
+render();
+})();
+</script>
+</body>
+</html>
